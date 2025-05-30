@@ -19,17 +19,7 @@ export function Footer() {
               Oceaniek Bureau Of Shipping provides comprehensive maritime certification and documentation services
               globally.
             </p>
-            <div className="flex gap-4 mt-6">
-              <Link href="#" className="text-white/80 hover:text-secondary">
-                <Facebook className="w-5 h-5" />
-              </Link>
-              <Link href="#" className="text-white/80 hover:text-secondary">
-                <Twitter className="w-5 h-5" />
-              </Link>
-              <Link href="#" className="text-white/80 hover:text-secondary">
-                <Linkedin className="w-5 h-5" />
-              </Link>
-            </div>
+          
           </div>
 
           <div>
@@ -56,7 +46,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/verify" className="text-white/80 hover:text-secondary">
+                <Link href="/" className="text-white/80 hover:text-secondary">
                   Verify Certificate
                 </Link>
               </li>
@@ -67,27 +57,27 @@ export function Footer() {
             <h3 className="font-bold text-lg mb-4">Services</h3>
             <ul className="space-y-3">
               <li>
-                <Link href="/services/certification" className="text-white/80 hover:text-secondary">
+                <Link href="/" className="text-white/80 hover:text-secondary">
                   Ship Certification
                 </Link>
               </li>
               <li>
-                <Link href="/services/verification" className="text-white/80 hover:text-secondary">
+                <Link href="/" className="text-white/80 hover:text-secondary">
                   Document Verification
                 </Link>
               </li>
               <li>
-                <Link href="/services/compliance" className="text-white/80 hover:text-secondary">
+                <Link href="/" className="text-white/80 hover:text-secondary">
                   Compliance Management
                 </Link>
               </li>
               <li>
-                <Link href="/services/inspection" className="text-white/80 hover:text-secondary">
+                <Link href="/" className="text-white/80 hover:text-secondary">
                   Ship Inspection
                 </Link>
               </li>
               <li>
-                <Link href="/services/consulting" className="text-white/80 hover:text-secondary">
+                <Link href="/" className="text-white/80 hover:text-secondary">
                   Maritime Consulting
                 </Link>
               </li>

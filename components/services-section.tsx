@@ -15,7 +15,7 @@ export function ServicesSection() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
             <img 
-              src="/54.jpg"
+              src="/2.png"
               alt="Ship Certification Process"
               className="rounded-lg shadow-lg w-full h-auto"
             />

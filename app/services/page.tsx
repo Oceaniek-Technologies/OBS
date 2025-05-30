@@ -169,7 +169,7 @@ export default function ServicesPage() {
             </div>
             <div> 
               <img
-                src="/10598070.jpg"
+                src="/10598070.png"
                 alt="Ship Inspection"
                 className="rounded-lg shadow-lg w-full h-auto"
               />

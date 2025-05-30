@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent } from "@/components/ui/card"
 import { MapPin, Phone, Mail, Clock, Send } from "lucide-react"
+import { BASE_API_URL } from "@/components/content"
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -26,13 +27,25 @@ export default function ContactPage() {
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // In a real app, you would send the form data to your backend
-    console.log("Form submitted:", formData)
-    alert("Thank you for your message. We will get back to you soon!")
-    setFormData({ name: "", email: "", subject: "", message: "" })
-  }
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const response = await fetch(`${BASE_API_URL}/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      if (!response.ok) {
+        throw new Error("Failed to send message");
+      }
+      alert("Thank you for your message. We will get back to you soon!");
+      setFormData({ name: "", email: "", subject: "", message: "" });
+    } catch (error) {
+      alert("There was an error sending your message. Please try again later.");
+      console.error("Form submission error:", error);
+    }
+  };
+  
 
   return (
     <main className="min-h-screen ">
@@ -48,7 +61,7 @@ export default function ContactPage() {
             </p>
           </div>
         </div>
-        <div className="absolute inset-0 bg-[url('/abstract-ocean-waves.png')] opacity-20 bg-cover bg-center mix-blend-overlay"></div>
+        <div className="absolute inset-0 bg-[url('/abstract-ocean-waves.png')] opacity-20 bg-cover bg-center mix-blend-overlay h-[70vh]"></div>
       </section>
 
       <section className="py-16 md:py-24">

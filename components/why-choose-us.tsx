@@ -127,7 +127,7 @@ export function WhyChooseUs() {
               recognized standards.
             </motion.p>
 
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {features.map((feature, index) => (
                 <div className="group">
                   <motion.div
@@ -162,7 +162,7 @@ export function WhyChooseUs() {
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {services.map((service, index) => (
                 <motion.div
                   key={service.title}

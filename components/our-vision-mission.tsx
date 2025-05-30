@@ -44,7 +44,7 @@ export function OurVisionMission() {
             <div className="relative aspect-[16/9] overflow-hidden rounded-lg">
               <div
                 className="absolute inset-0 bg-cover bg-center transform transition-transform duration-10000 hover:scale-110"
-                style={{ backgroundImage: "url('/10598070.jpg')" }}
+                style={{ backgroundImage: "url('/10598070.png')" }}
               ></div>
               <div className="absolute inset-0 bg-gradient-to-t from-primary/50 to-transparent opacity-30"></div>
             </div>
@@ -78,7 +78,7 @@ export function OurVisionMission() {
             <div className="relative aspect-[16/9] overflow-hidden rounded-lg">
               <div
                 className="absolute inset-0 bg-cover bg-center transform transition-transform duration-10000 hover:scale-110"
-                style={{ backgroundImage: "url('/54.jpg')" }}
+                style={{ backgroundImage: "url('/2.png')" }}
               ></div>
               <div className="absolute inset-0 bg-gradient-to-t from-primary/50 to-transparent opacity-30"></div>
             </div>
