@@ -1,12 +1,11 @@
 "use client"
 
-import { useState } from "react"
-import { Search } from "lucide-react"
+import { useState, type FormEvent } from "react"
+import { Search, Ship } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Navbar } from "./navbar"
 import { useRouter } from "next/navigation"
 import { searchDocuments, type Seafarer } from "@/services/payload-api"
 
@@ -26,6 +25,7 @@ export function HeroSection() {
   const [searchResults, setSearchResults] = useState<ShipDocument[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [showResults, setShowResults] = useState(false)
+  const [imoNumber, setImoNumber] = useState("")
 
   const handleSearch = async (query: string) => {
     setSearchQuery(query)
@@ -112,10 +112,22 @@ export function HeroSection() {
     }, 200)
   }
 
+  const handleVesselSearch = (e: FormEvent) => {
+    e.preventDefault()
+    const trimmedImo = imoNumber.trim()
+    if (!trimmedImo) return
+
+    window.open(
+      `https://shiponearth.online/live-tracking?search=${encodeURIComponent(trimmedImo)}`,
+      "_blank",
+      "noopener,noreferrer",
+    )
+    setImoNumber("")
+  }
+
   return (
     <section className="relative bg-gradient-to-b from-primary/90 via-primary/70 to-primary/50">
-      <Navbar />
-      <div className="container h-[100vh] flex justify-center align-middle relative z-10">
+      <div className="container min-h-[100vh] flex justify-center align-middle relative z-10 py-24">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white">Verify Your Ship Certification</h1>
@@ -123,7 +135,7 @@ export function HeroSection() {
               Enter your certificate number to instantly verify and access your ship documentation.
             </p>
 
-            <div className="relative max-w-md">
+            <div className="max-w-md">
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <Input
@@ -137,6 +149,7 @@ export function HeroSection() {
                   <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-white/50" />
                 </div>
                 <Button
+                  type="button"
                   className="bg-yellow-500 text-white hover:text-primary hover:bg-white"
                   onClick={handleVerifyClick}
                   disabled={isLoading}
@@ -145,9 +158,9 @@ export function HeroSection() {
                 </Button>
               </div>
 
-              {/* Search Results Dropdown */}
+              {/* Search results sit in layout so they push Track your Vessel down instead of covering it */}
               {showResults && (
-                <Card className="absolute top-full left-0 right-0 mt-1 z-50 max-h-80 overflow-y-auto">
+                <Card className="mt-2 max-h-56 overflow-y-auto shadow-md">
                   <CardContent className="p-0">
                     {isLoading ? (
                       <div className="p-4 text-center text-muted-foreground">
@@ -162,6 +175,7 @@ export function HeroSection() {
                             <li
                               key={doc.id}
                               className="px-4 py-3 hover:bg-muted cursor-pointer border-b last:border-b-0 transition-colors"
+                              onMouseDown={(e) => e.preventDefault()}
                               onClick={() => handleSelectDocument(doc)}
                             >
                               <div className="flex justify-between items-start">
@@ -190,9 +204,35 @@ export function HeroSection() {
               )}
             </div>
 
-            <div className="text-white/60 text-sm">
-              <p>💡 Start typing a document number or ship name to see suggestions</p>
-              <p className="text-xs mt-1">Try: DOC001, DOC002, Ocean Explorer, Atlantic Voyager</p>
+            {!showResults && (
+              <div className="text-white/60 text-sm">
+                <p>💡 Start typing a document number or ship name to see suggestions</p>
+                <p className="text-xs mt-1">Try: DOC001, DOC002, Ocean Explorer, Atlantic Voyager</p>
+              </div>
+            )}
+
+            {/* ShipOnEarth Vessel Tracking */}
+            <div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+              <p className="text-primary font-semibold mb-3">Track your Vessel</p>
+              <form onSubmit={handleVesselSearch} className="flex gap-2">
+                <div className="relative flex-1">
+                  <Input
+                    type="text"
+                    inputMode="numeric"
+                    value={imoNumber}
+                    onChange={(e) => setImoNumber(e.target.value)}
+                    placeholder="Enter your IMO number"
+                    className="pr-10 bg-white text-primary border-gray-200 focus-visible:ring-secondary placeholder:text-muted-foreground"
+                  />
+                  <Ship className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                </div>
+                <Button
+                  type="submit"
+                  className="bg-yellow-500 text-white hover:bg-yellow-400"
+                >
+                  Search
+                </Button>
+              </form>
             </div>
           </div>
 

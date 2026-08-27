@@ -12,22 +12,15 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   
-  // Add scroll event listener
-useEffect(() => {
-  if (typeof window !== "undefined") {
+  useEffect(() => {
     const handleScroll = () => {
-      const isScrolled = window.scrollY > 10
-      setScrolled(isScrolled)
+      setScrolled(window.scrollY > 10)
     }
 
-    window.addEventListener("scroll", handleScroll)
     handleScroll()
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll)
-    }
-  }
-}, [])
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
 
   return (
     <header 

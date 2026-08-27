@@ -129,9 +129,8 @@ export function WhyChooseUs() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {features.map((feature, index) => (
-                <div className="group">
+                <div key={feature.id} className="group">
                   <motion.div
-                    key={feature.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
                     transition={{ duration: 0.5, delay: 0.2 + index * 0.1 }}
