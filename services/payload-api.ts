@@ -287,23 +287,56 @@ export const deleteContactMessage = async (id: string): Promise<void> => {
   }
 }
 
+const fetchDocumentsFromUrl = async (url: string): Promise<Seafarer[]> => {
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`)
+  }
+
+  const data = await response.json()
+  return Array.isArray(data.docs) ? data.docs : []
+}
+
 // PUBLIC Document verification (no authentication required)
+export const findDocumentsByQuery = async (query: string): Promise<Seafarer[]> => {
+  const trimmed = query.trim()
+  if (!trimmed) return []
+
+  const encodedQuery = encodeURIComponent(trimmed)
+  const exactMatches = await fetchDocumentsFromUrl(
+    `${API_URL}${API_ENDPOINTS.DOCUMENTS}?where[documentNo][equals]=${encodedQuery}&limit=1`,
+  )
+  if (exactMatches.length > 0) {
+    return exactMatches
+  }
+
+  const matches = await fetchDocumentsFromUrl(
+    `${API_URL}${API_ENDPOINTS.DOCUMENTS}?where[or][0][documentNo][contains]=${encodedQuery}&where[or][1][shipName][contains]=${encodedQuery}&where[or][2][shipIMO][contains]=${encodedQuery}&limit=50`,
+  )
+
+  const lowerQuery = trimmed.toLowerCase()
+  const caseInsensitiveExact = matches.filter(
+    (doc) => doc.documentNo?.toLowerCase() === lowerQuery,
+  )
+  if (caseInsensitiveExact.length > 0) {
+    return caseInsensitiveExact
+  }
+
+  return matches
+}
+
 export const fetchDocumentByNo = async (documentNo: string): Promise<Seafarer> => {
   try {
-    const encodedDocNo = encodeURIComponent(documentNo)
-    const url = `${API_URL}${API_ENDPOINTS.DOCUMENTS}?where[documentNo][equals]=${encodedDocNo}`
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-
-    if (response.ok) {
-      const data = await response.json()
-      if (data.docs && data.docs.length > 0) {
-        return data.docs[0]
-      }
+    const docs = await findDocumentsByQuery(documentNo)
+    if (docs.length > 0) {
+      const lowerQuery = documentNo.trim().toLowerCase()
+      return docs.find((doc) => doc.documentNo?.toLowerCase() === lowerQuery) || docs[0]
     }
     throw new Error("Document not found")
   } catch (error) {

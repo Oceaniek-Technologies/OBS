@@ -68,21 +68,17 @@ export function HeroSection() {
   }
 
   const handleVerifyClick = () => {
-    if (searchQuery.trim()) {
-      if (searchResults.length > 0) {
-        // If there's an exact match, navigate to it
-        const exactMatch = searchResults.find((doc) => doc.documentNo.toLowerCase() === searchQuery.toLowerCase())
-        if (exactMatch) {
-          handleSelectDocument(exactMatch)
-        } else {
-          // Navigate to first result
-          handleSelectDocument(searchResults[0])
-        }
-      } else {
-        // Navigate to ship page with the search query even if no results
-        router.push(`/ship?documentNo=${encodeURIComponent(searchQuery.trim())}`)
-      }
+    const query = searchQuery.trim()
+    if (!query) return
+
+    const exactMatch = searchResults.find((doc) => doc.documentNo.toLowerCase() === query.toLowerCase())
+    if (exactMatch) {
+      handleSelectDocument(exactMatch)
+      return
     }
+
+    // Ship names and partial queries can match several certificates.
+    router.push(`/ship?documentNo=${encodeURIComponent(query)}`)
   }
 
   const getDocumentStatus = (endDate: string) => {

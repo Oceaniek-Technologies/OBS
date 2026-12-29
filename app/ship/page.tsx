@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { fetchDocumentByNo, type Seafarer } from "@/services/payload-api";
+import { findDocumentsByQuery, type Seafarer } from "@/services/payload-api";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Search,
@@ -26,22 +26,41 @@ function ShipPageContent() {
   const documentNo = searchParams.get("documentNo");
 
   const [document, setDocument] = useState<Seafarer | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [matches, setMatches] = useState<Seafarer[]>([]);
+  const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const fetchDocument = async () => {
-      if (!documentNo) return;
+      if (!documentNo) {
+        setDocument(null);
+        setMatches([]);
+        setError("");
+        setLoading(false);
+        return;
+      }
 
       setLoading(true);
       setError("");
+      setDocument(null);
+      setMatches([]);
       try {
-        console.log("[v0] Fetching document:", documentNo);
-        const doc = await fetchDocumentByNo(documentNo);
-        console.log("[v0] Document fetched successfully:", doc.documentNo);
-        setDocument(doc);
+        const docs = await findDocumentsByQuery(documentNo);
+        const exactMatch = docs.find(
+          (doc) => doc.documentNo.toLowerCase() === documentNo.trim().toLowerCase()
+        );
+
+        if (exactMatch) {
+          setDocument(exactMatch);
+        } else if (docs.length === 1) {
+          setDocument(docs[0]);
+        } else if (docs.length > 1) {
+          setMatches(docs);
+        } else {
+          setError("Document not found. Please check the document number and try again.");
+        }
       } catch (err) {
         console.error("[v0] Error fetching document:", err);
         setError(
@@ -150,7 +169,7 @@ function ShipPageContent() {
               </div>
               <p className="text-white/80 mb-4">
                 Complete verification details for document:{" "}
-                <span className="font-semibold">{document?.documentNo}</span>
+                <span className="font-semibold">{document?.documentNo || documentNo}</span>
               </p>
               <div className="flex items-center justify-center gap-2">
                 {documentStatus && <documentStatus.icon className="h-5 w-5" />}
@@ -178,6 +197,36 @@ function ShipPageContent() {
           <div className="text-center py-8">
             <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
             <p>{error}</p>
+          </div>
+        ) : matches.length > 1 ? (
+          <div className="space-y-4">
+            <h2 className="text-2xl font-bold">
+              {matches.length} certificates found for "{documentNo}"
+            </h2>
+            <p className="text-muted-foreground">
+              Select a certificate to view its verification details.
+            </p>
+            <div className="space-y-3">
+              {matches.map((match) => (
+                <a
+                  key={match.id}
+                  href={`/ship?documentNo=${encodeURIComponent(match.documentNo)}`}
+                  className="block"
+                >
+                  <Card className="hover:bg-muted/40 transition-colors">
+                    <CardContent className="pt-6 flex items-center justify-between gap-4">
+                      <div>
+                        <p className="font-medium">{match.documentNo}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {match.shipName} · IMO {match.shipIMO}
+                        </p>
+                      </div>
+                      <Badge variant="secondary">View</Badge>
+                    </CardContent>
+                  </Card>
+                </a>
+              ))}
+            </div>
           </div>
         ) : document ? (
           <div className="space-y-6">
